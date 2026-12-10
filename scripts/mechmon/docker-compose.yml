@@ -1,0 +1,24 @@
+services:
+  mechmon:
+    image: python:3.12-alpine
+    container_name: mechmon
+    restart: unless-stopped
+    # tzdata gives the container a real America/New_York clock, so the daily
+    # budget push lands at 9 AM Eastern rather than at a UTC hour.
+    command: ["sh", "-c", "apk add --no-cache tzdata >/dev/null && TZ=America/New_York python /monitor.py"]
+    environment:
+      TZ: America/New_York
+      SITE: https://mechmate-ai-v2.vercel.app/signin
+      SUPABASE_REF: moiptaktlmpybbxvlgby
+      NTFY_URL: https://ntfy.sh
+      NTFY_TOPIC: ${NTFY_TOPIC}
+      MONTHLY_CAP_USD: "15"
+      CHECK_INTERVAL_SECONDS: "900"
+      BUDGET_HOUR_LOCAL: "9"
+    volumes:
+      - ./monitor.py:/monitor.py:ro
+    logging:
+      driver: json-file
+      options:
+        max-size: "1m"
+        max-file: "2"
