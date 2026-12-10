@@ -11,6 +11,11 @@ A real website where a car owner enters a check-engine code or describes a sympt
 ranked likely causes and inspection steps, talks through the diagnosis with an AI assistant,
 and ends with the exact parts to buy — with store options — all for their specific vehicle.
 
+**North star (owner, Dec 2026):** a full car history tracker. It should diagnose the car and
+also track anything and everything to do with it, over its whole life: parts and warranty,
+fuel and mileage, service history, and an AI that reaches out on its own when something needs
+attention. The phases below are the path there.
+
 The v1 loop was: enter code → read canned guidance → done.
 The v2 loop is: enter code/symptom → **guided back-and-forth** → ranked diagnosis → **parts with availability** → saved history.
 
@@ -91,6 +96,25 @@ Everything above has a free tier. The only real cost while building is the AI AP
 - Rate limiting and AI cost caps, monitoring (uptime + error alerts), mobile polish,
   clear "not a substitute for a mechanic" disclaimers, user feedback channel.
 - Then, and only then: public launch.
+- Design: `docs/HARDENING_DESIGN.md`.
+
+### Phase 7 — Parts and warranty tracker
+- Every part bought or installed, per vehicle: part, vendor, date, mileage, warranty length.
+- Surfaces what is still covered, what expires soon, and what a diagnosis would replace.
+- Turns the parts section from a shopping list into a service record.
+
+### Phase 8 — Fuel economy and mileage tracker
+- Log fill-ups, derive MPG per tank and a rolling trend, cost per mile, and mileage-based
+  service nudges.
+- Becomes the single odometer source the rest of the app reads (diagnoses, warranty, reminders).
+
+### Phase 9 — Proactive AI outreach
+- The app starts the conversation: a maintenance nudge, a follow-up on a stalled diagnosis,
+  a warranty about to lapse, a fuel-economy drop worth a look.
+- Needs a delivery channel (email or push), scheduling, per-user opt-in, and its own cost ceiling.
+
+### Later, order decided when the trackers are live
+- OBD-II dongle (Phase 5 above), live parts availability, monetization.
 
 ---
 

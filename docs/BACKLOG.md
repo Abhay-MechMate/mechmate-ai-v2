@@ -3,7 +3,13 @@
 Ideas live here until their phase comes up in the roadmap (`ROADMAP.md`).
 Nothing here is scheduled — that's the point. When a phase opens, we pull from this list.
 
-## Parking lot (unscheduled)
+## Owner-sequenced after Phase 6 (decided Dec 10, 2026)
+
+The owner set the product direction as a full car history tracker: diagnose, and track anything and everything to do with the car. These three are approved in this order and start only when the one before it is done and live.
+
+1. **Parts and repair warranty tracker.** Record what was bought or installed (part, vendor, date, mileage, warranty length) against a vehicle, and surface what is still covered, what is expiring, and what a diagnosed part would replace. Open questions for its design doc: does a warranty attach to a diagnosis, a manual entry, or both; what counts as expiring soon; whether receipts get attached.
+2. **Fuel economy and mileage tracker.** Log fill-ups (odometer, gallons, price, partial vs full) and derive MPG per tank, a rolling trend, cost per mile, and a mileage-based service nudge. Also becomes the odometer source other features read. Open questions: how existing vehicles' `mileage` column reconciles with logged fill-ups, and whether a partial fill-up is allowed.
+3. **Proactive AI outreach.** The app starts the conversation: a maintenance nudge, a follow-up on an unfinished diagnosis, a warranty expiring, or a fuel-economy drop worth investigating. Needs an email or push channel, a scheduling mechanism, per-user opt-in, and a cost ceiling, since it spends AI money without a person pressing a button.
 - Bluetooth OBD-II dongle reading (ELM327 via browser Web Bluetooth) — roadmap Phase 5
 - Real-time parts availability via store APIs / affiliate programs — roadmap Phase 4 upgrade
 - Verified part numbers in the parts section (store interchange search, affiliate/part-catalog feeds, or owner-verified additions to `CAUSE_PARTS`) — Phase 4 follow-up; v1 ships named part lines only (docs/PARTS_DESIGN.md §1.2)
