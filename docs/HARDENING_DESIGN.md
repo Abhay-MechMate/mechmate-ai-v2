@@ -214,7 +214,7 @@ Paid error tracking (Sentry) stays parked. The AI failure logs already land in V
 Shipped to `main`:
 
 - `src/lib/limits.ts` with 8 new unit tests, plus the budget refusal and hourly ceilings wired into the diagnosis action and both assistant actions.
-- Error boundaries (`error.tsx`, `global-error.tsx`, root `not-found.tsx`), verified live through the root 404.
+- Error boundaries (`error.tsx`, `global-error.tsx`, root `not-found.tsx`). The 404 was verified live with curl. The error boundary was exercised with a deliberate throw in a local production build and read in a real browser: it rendered the friendly copy with a retry button, status 500, no stack trace. `global-error.tsx` is build-verified only.
 - Phone tab bar below `lg`, desktop rail kept, all form inputs at 16px on phones so iOS does not zoom.
 - `supabase/migrations/0004_hardening.sql` (feedback table, `ai_month_spend()`), the feedback form on the dashboard and the report, and the conversation disclaimer.
 - Signup now lands on a "check your email" page when confirmation is pending, and a bad confirmation link reports the reason instead of bouncing silently.
