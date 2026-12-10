@@ -314,6 +314,12 @@ export default async function GuidedAssistantPage({ params }: AssistantPageProps
               {Number.isFinite(editedRound) ? editedRound : 1}.
             </p>
           ) : null}
+
+          <p className="mt-6 border-t border-line pt-5 text-xs leading-relaxed text-fg-muted">
+            MechMate&apos;s guidance is informational and may be wrong. Confirm the cause
+            before buying parts, and see a qualified mechanic for anything involving
+            brakes, steering, airbags, fuel leaks, or overheating.
+          </p>
         </div>
   );
 }

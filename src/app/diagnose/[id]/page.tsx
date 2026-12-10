@@ -17,6 +17,7 @@ import { FirstChecks, type EntryState } from "@/app/diagnose/[id]/first-checks";
 import { DiffChips } from "@/app/diagnose/[id]/assistant/turn-views";
 import { Alert, Badge } from "@/components/badge";
 import { Breadcrumbs } from "@/components/breadcrumbs";
+import { FeedbackForm } from "@/components/feedback-form";
 import { TONE_CLASSES } from "@/components/tone";
 import { signInPath } from "@/lib/auth/routing";
 import {
@@ -379,6 +380,7 @@ export default async function DiagnosisReportPage({
           >
             Start another diagnosis
           </Link>
+          <FeedbackForm page="report" />
         </footer>
         </div>
   );

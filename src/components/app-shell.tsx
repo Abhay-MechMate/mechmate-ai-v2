@@ -1,4 +1,5 @@
 import { AppSidebar } from "@/components/app-sidebar";
+import { AppTabBar } from "@/components/app-tab-bar";
 import { AppTopbar } from "@/components/app-topbar";
 import { getAuthContext } from "@/lib/supabase/auth-context";
 
@@ -9,7 +10,8 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
     <AppTopbar email={user?.email ?? null} />
     <div className="flex flex-1">
       <AppSidebar />
-      <main id="main" className="min-w-0 flex-1 px-6 py-8 lg:px-8">{children}</main>
+      <main id="main" className="min-w-0 flex-1 px-4 pb-24 pt-6 sm:px-6 lg:px-8 lg:pb-8 lg:pt-8">{children}</main>
     </div>
+    <AppTabBar />
   </div>;
 }

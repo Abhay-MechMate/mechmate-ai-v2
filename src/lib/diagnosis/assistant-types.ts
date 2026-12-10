@@ -6,6 +6,7 @@ import type {
   DrivabilityLevel,
   FallbackReason,
 } from "./types";
+import { AI_ASSISTANT_TURNS_PER_DAY } from "@/lib/limits";
 
 export const ASSISTANT_MAX_ROUNDS = 3;
 export const ASSISTANT_MIN_QUESTIONS = 2;
@@ -15,7 +16,7 @@ export const MAX_FINDING_LENGTH = 200;
 export const MAX_ANSWER_LENGTH = 200;
 export const MAX_NOTE_LENGTH = 500;
 export const MAX_TURNS_PER_SESSION = 10;
-export const AI_ASSISTANT_DAILY_LIMIT = 24;
+export const AI_ASSISTANT_DAILY_LIMIT = AI_ASSISTANT_TURNS_PER_DAY;
 
 export function assistantDailyLimit(): number {
   const value = Number.parseInt(process.env.ASSISTANT_DAILY_LIMIT ?? "", 10);

@@ -5,6 +5,7 @@ import { SessionCard } from "@/app/diagnose/session-card";
 import { listVehicles, type GarageVehicle } from "@/app/garage/data";
 import { ASSISTANT_MAX_ROUNDS, dashboardCars, onboardingSteps, OPEN_CONVERSATION_LABEL } from "@/app/dashboard/model";
 import { Alert, Badge } from "@/components/badge";
+import { FeedbackForm } from "@/components/feedback-form";
 import { signInPath } from "@/lib/auth/routing";
 import { getAuthContext } from "@/lib/supabase/auth-context";
 import Link from "next/link";
@@ -70,5 +71,7 @@ export default async function DashboardPage() {
     </section>
 
     {sessions === null ? <section className="mt-10"><h2 className="text-xl font-semibold text-fg">Recent diagnoses</h2><Alert className="mt-4">We couldn&apos;t load your recent diagnoses. Please try again.</Alert></section> : !onboarding || loadedVehicles.length > 0 ? <section className="mt-10"><div className="flex items-center justify-between gap-4"><h2 className="text-xl font-semibold text-fg">Recent diagnoses</h2>{sessions.length > 0 ? <Link href="/diagnose" className="text-sm font-medium text-accent hover:text-accent-hover">View all →</Link> : null}</div>{sessions.length > 0 ? <div className="mt-4 space-y-4">{sessions.map((session) => <SessionCard key={session.id} session={session} compact />)}</div> : loadedVehicles[0] ? <div className="mt-4 rounded-xl border border-line bg-surface p-5"><p className="text-fg-secondary">No diagnoses yet.</p><Link href={`/diagnose/new?vehicle=${loadedVehicles[0].id}`} className="mt-4 inline-flex rounded-lg bg-accent px-3 py-2 text-sm font-semibold text-on-accent hover:bg-accent-hover">Diagnose your {carLabel(loadedVehicles[0])}</Link></div> : null}</section> : null}
+
+    <FeedbackForm page="dashboard" summary="Found a bug or something confusing? Tell us" />
   </div>;
 }

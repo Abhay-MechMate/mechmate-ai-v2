@@ -7,6 +7,22 @@ export const NAV_ITEMS: readonly { key: NavKey; href: string; label: string }[] 
   { key: "history", href: "/diagnose", label: "Diagnoses" },
 ];
 
+/**
+ * Phone navigation: four destinations, each with a short label that fits under
+ * a 64px tab. Desktop keeps the sidebar.
+ */
+export const TAB_ITEMS: readonly {
+  key: ActiveNav;
+  href: string;
+  label: string;
+  icon: "home" | "garage" | "plus" | "list";
+}[] = [
+  { key: "dashboard", href: "/dashboard", label: "Home", icon: "home" },
+  { key: "garage", href: "/garage", label: "Garage", icon: "garage" },
+  { key: "new", href: "/diagnose/new", label: "Diagnose", icon: "plus" },
+  { key: "history", href: "/diagnose", label: "Log", icon: "list" },
+];
+
 export const SIDEBAR_COOKIE = "mm_sidebar";
 export type SidebarMode = "full" | "rail";
 

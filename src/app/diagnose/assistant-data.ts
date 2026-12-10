@@ -1,6 +1,8 @@
 import "server-only";
 
 import type { createClient } from "@/lib/supabase/server";
+import { aiBudgetExhausted, DAY_MS, monthlyCapUsd, windowStart } from "@/lib/limits";
+import { getMonthAiSpend } from "@/app/diagnose/data";
 import type {
   AiUsage,
   AssistantStatus,
@@ -16,6 +18,19 @@ import { normalizeResult } from "@/lib/diagnosis/upgrade";
 import { selectOpenConversations, type OpenConversation, type OpenSessionRow } from "@/app/dashboard/model";
 
 type SupabaseClient = Awaited<ReturnType<typeof createClient>>;
+
+/**
+ * True when the account-wide monthly AI budget is gone. A database error reads
+ * as "not exhausted" so a broken spend query never locks the product; the real
+ * backstop in that case is the OpenRouter account cap.
+ */
+export async function aiBudgetExhaustedNow(
+  supabase: SupabaseClient,
+): Promise<boolean> {
+  const spend = await getMonthAiSpend(supabase);
+  if (spend === null) return false;
+  return aiBudgetExhausted(spend, monthlyCapUsd(process.env.AI_MONTHLY_CAP_USD));
+}
 
 type TurnRow = {
   id: string;
@@ -76,8 +91,9 @@ export async function listOpenConversations(supabase: SupabaseClient, limit = 3)
 export async function countRecentAssistantTurns(
   supabase: SupabaseClient,
   userId: string,
+  windowMs: number = DAY_MS,
 ): Promise<{ count: number; oldestAt: string | null }> {
-  const since = new Date(Date.now() - 86_400_000).toISOString();
+  const since = windowStart(Date.now(), windowMs);
   const { data, count, error } = await supabase
     .from("diagnostic_turns")
     .select("created_at", { count: "exact" })

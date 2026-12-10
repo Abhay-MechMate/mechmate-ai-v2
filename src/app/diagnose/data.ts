@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { createClient } from "@/lib/supabase/server";
+import { DAY_MS, MONTH_WINDOW_MS, windowStart } from "@/lib/limits";
 import type {
   DiagnosisInput,
   DiagnosisOutcome,
@@ -14,8 +15,6 @@ type SupabaseClient = Awaited<ReturnType<typeof createClient>>;
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-
-export const AI_DAILY_LIMIT_PER_USER = 20;
 
 type VehicleRow = {
   id: string;
@@ -63,8 +62,9 @@ export async function getOwnedVehicleSnapshot(
 export async function countRecentAiSessions(
   supabase: SupabaseClient,
   userId: string,
+  windowMs: number = DAY_MS,
 ): Promise<number> {
-  const since = new Date(Date.now() - 86_400_000).toISOString();
+  const since = windowStart(Date.now(), windowMs);
   const { count, error } = await supabase
     .from("diagnostic_sessions")
     .select("id", { count: "exact", head: true })
@@ -73,6 +73,24 @@ export async function countRecentAiSessions(
     .gte("created_at", since);
 
   return error ? 0 : (count ?? 0);
+}
+
+/**
+ * Account-wide AI spend for the rolling month, summed from recorded per-call
+ * costs by `public.ai_month_spend()` (migration 0004). Returns null when the
+ * number cannot be read, which the caller treats as "allow" so a database
+ * hiccup never locks the product.
+ */
+export async function getMonthAiSpend(
+  supabase: SupabaseClient,
+): Promise<number | null> {
+  const { data, error } = await supabase.rpc("ai_month_spend", {
+    p_since: windowStart(Date.now(), MONTH_WINDOW_MS),
+  });
+
+  if (error) return null;
+  const value = typeof data === "string" ? Number.parseFloat(data) : Number(data);
+  return Number.isFinite(value) ? value : null;
 }
 
 export async function createSession(

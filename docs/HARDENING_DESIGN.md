@@ -187,13 +187,13 @@ Paid error tracking (Sentry) stays parked. The AI failure logs already land in V
 
 ---
 
-## 9. Owner decisions wanted (recommended default first)
+## 9. Owner decisions (answered Dec 10, 2026)
 
-1. **Monthly AI cap:** $15 hard, fall back to rules. Alternatives: $10, $20, or block the action instead of falling back.
-2. **Monitor home:** Hermes cron on the Proxmox mail bot with ntfy. Alternative: Vercel cron route.
-3. **Feedback:** in-app form with a `feedback` table. Alternative: `mailto:` link.
-4. **Signup:** turn on email confirmation before launch. Alternative: keep instant signup while it is just you.
-5. **Mobile nav:** bottom tab bar below `lg`. Alternative: keep the icon rail.
+1. **Monthly AI cap: $15, no fallback.** When the cap is hit, the diagnosis is refused outright with an honest message ("MechMate's AI budget is used up for this month, contact the owner") rather than quietly serving rules-engine output. The rules engine stays in the codebase for other paths, it is just not used as a budget fallback. Consequence accepted by the owner: a user at the cap gets no report, only the message.
+2. **Monitor home: a dedicated service on Proxmox**, not the mail bot container, with alerts over ntfy. Same three checks as section 4.4.
+3. **Feedback: in-app form saved to a `feedback` table.**
+4. **Signup: email confirmation required before launch.**
+5. **Mobile navigation: bottom tab bar below `lg`, rail on desktop.**
 
 ---
 

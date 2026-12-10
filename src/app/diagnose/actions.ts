@@ -1,11 +1,21 @@
 "use server";
 
 import {
-  AI_DAILY_LIMIT_PER_USER,
   countRecentAiSessions,
   createSession,
+  getMonthAiSpend,
   getOwnedVehicleSnapshot,
 } from "@/app/diagnose/data";
+import {
+  AI_DIAGNOSES_PER_DAY,
+  AI_DIAGNOSES_PER_HOUR,
+  HOUR_MS,
+  aiBudgetExhausted,
+  budgetRefusalMessage,
+  burstLimitMessage,
+  monthlyCapUsd,
+  supportEmail,
+} from "@/lib/limits";
 import { runDiagnosis } from "@/lib/diagnosis/engine";
 import { buildDiagnosisInput } from "@/lib/diagnosis/input";
 import { createClient } from "@/lib/supabase/server";
@@ -52,9 +62,31 @@ export async function startDiagnosisAction(
     };
   }
 
+  // Account-wide budget first: when it is gone the diagnosis is refused
+  // outright rather than quietly served from the rules engine.
+  const spend = await getMonthAiSpend(supabase);
+  if (
+    spend !== null &&
+    aiBudgetExhausted(spend, monthlyCapUsd(process.env.AI_MONTHLY_CAP_USD))
+  ) {
+    console.warn("[limits] diagnosis refused: monthly AI budget exhausted", { spend });
+    return {
+      error: budgetRefusalMessage(supportEmail(process.env.SUPPORT_EMAIL)),
+      values,
+    };
+  }
+
+  // Per-user burst ceiling, so one account cannot spend a day's allowance in a
+  // couple of minutes.
+  const recentHour = await countRecentAiSessions(supabase, user.id, HOUR_MS);
+  if (recentHour >= AI_DIAGNOSES_PER_HOUR) {
+    console.warn("[limits] diagnosis refused: hourly ceiling", { recentHour });
+    return { error: burstLimitMessage(), values };
+  }
+
   const recentAiSessions = await countRecentAiSessions(supabase, user.id);
   const outcome = await runDiagnosis(parsed.input, vehicle.snapshot, {
-    aiAllowed: recentAiSessions < AI_DAILY_LIMIT_PER_USER,
+    aiAllowed: recentAiSessions < AI_DIAGNOSES_PER_DAY,
   });
   const session = await createSession(supabase, {
     userId: user.id,

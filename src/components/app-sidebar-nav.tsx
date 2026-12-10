@@ -20,7 +20,7 @@ export function AppSidebarNav({ initialMode }: { initialMode: SidebarMode }) {
     setMode(next);
   }
 
-  return <aside aria-label="App" data-mode={mode} className="group/sidebar sticky top-14 h-[calc(100vh-3.5rem)] w-16 shrink-0 data-[mode=full]:lg:w-60">
+  return <aside aria-label="App" data-mode={mode} className="group/sidebar sticky top-14 hidden h-[calc(100vh-3.5rem)] w-16 shrink-0 lg:block data-[mode=full]:lg:w-60">
     <div className="absolute inset-y-0 left-0 z-30 flex w-16 flex-col overflow-hidden border-r border-line bg-surface transition-[width] motion-reduce:transition-none group-hover/sidebar:w-60 group-focus-within/sidebar:w-60 group-data-[mode=full]/sidebar:lg:w-60">
       <nav aria-label="Main" className="flex flex-col gap-1 p-3">
         {NAV_ITEMS.map((item) => {

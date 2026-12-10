@@ -1,7 +1,8 @@
 import type { SVGProps } from "react";
 
-type IconName = "garage" | "plus" | "list" | "signout" | "collapse";
+type IconName = "garage" | "plus" | "list" | "signout" | "collapse" | "home";
 const paths: Record<IconName, React.ReactNode> = {
+  home: <><path d="M3 11.5 12 4l9 7.5"/><path d="M6 10v10h12V10"/></>,
   garage: <><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5M8 21v-7h8v7"/></>,
   plus: <><path d="M12 5v14M5 12h14"/></>,
   list: <><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></>,

@@ -2,6 +2,7 @@
 
 import {
   applyRediagnosisTurn,
+  aiBudgetExhaustedNow,
   countRecentAssistantTurns,
   countSessionTurns,
   listTurns,
@@ -9,6 +10,7 @@ import {
   setAssistantStatus,
 } from "@/app/diagnose/assistant-data";
 import { getSession } from "@/app/diagnose/data";
+import { AI_ASSISTANT_TURNS_PER_HOUR, HOUR_MS, burstLimitMessage } from "@/lib/limits";
 import { generateQuestions, rediagnose } from "@/lib/diagnosis/assistant-engine";
 import {
   ASSISTANT_MAX_ROUNDS,
@@ -102,6 +104,9 @@ export async function startRoundAction(
   }
   const recent = await countRecentAssistantTurns(ctx.supabase, ctx.user.id);
   if (recent.count >= assistantDailyLimit()) return { error: errorLabel("daily_limit") };
+  const recentHour = await countRecentAssistantTurns(ctx.supabase, ctx.user.id, HOUR_MS);
+  if (recentHour.count >= AI_ASSISTANT_TURNS_PER_HOUR) return { error: burstLimitMessage() };
+  if (await aiBudgetExhaustedNow(ctx.supabase)) return { error: errorLabel("credits_exhausted") };
 
   const round = ctx.conversation.next.kind === "start" ? 1 : ctx.conversation.next.round;
   const checkReports = ctx.session.result.inspectionSteps
@@ -198,6 +203,13 @@ export async function submitAnswersAction(
     return { error: "This conversation has reached its limit. Start a new diagnosis to keep going.", values };
   }
   const recent = await countRecentAssistantTurns(ctx.supabase, ctx.user.id);
+  const recentHour = await countRecentAssistantTurns(ctx.supabase, ctx.user.id, HOUR_MS);
+  if (recentHour.count >= AI_ASSISTANT_TURNS_PER_HOUR) {
+    return { error: burstLimitMessage(), values };
+  }
+  if (await aiBudgetExhaustedNow(ctx.supabase)) {
+    return { error: errorLabel("credits_exhausted"), values };
+  }
   const aiAllowed = recent.count < assistantDailyLimit();
   const baseline = ctx.conversation.baselineFor(round);
   const aiContext: ConversationContext = {
