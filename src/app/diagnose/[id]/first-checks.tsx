@@ -15,7 +15,7 @@ export type EntryState =
   | { kind: "unavailable"; reason: string };
 
 const inputClassName =
-  "mt-2 w-full rounded-lg border border-line-strong bg-canvas px-3 py-2.5 text-fg transition placeholder:text-fg-muted focus-visible:border-accent disabled:cursor-not-allowed disabled:border-line disabled:bg-surface disabled:text-fg-muted";
+  "mt-2 w-full rounded-lg border border-line-strong bg-canvas px-3 py-2.5 text-base text-fg transition placeholder:text-fg-muted sm:text-sm focus-visible:border-accent disabled:cursor-not-allowed disabled:border-line disabled:bg-surface disabled:text-fg-muted";
 
 export function FirstChecks({
   sessionId,

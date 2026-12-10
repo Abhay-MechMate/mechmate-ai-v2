@@ -62,7 +62,7 @@ function SignInForm({ searchParams }: SignInPageProps) {
                 name="email"
                 autoComplete="email"
                 required
-                className="mt-2 w-full rounded-lg border border-line-strong bg-canvas px-3 py-2.5 text-fg transition placeholder:text-fg-muted focus-visible:border-accent"
+                className="mt-2 w-full rounded-lg border border-line-strong bg-canvas px-3 py-2.5 text-base text-fg transition placeholder:text-fg-muted focus-visible:border-accent sm:text-sm"
                 placeholder="you@example.com"
               />
             </label>
@@ -74,7 +74,7 @@ function SignInForm({ searchParams }: SignInPageProps) {
                 name="password"
                 autoComplete="current-password"
                 required
-                className="mt-2 w-full rounded-lg border border-line-strong bg-canvas px-3 py-2.5 text-fg transition placeholder:text-fg-muted focus-visible:border-accent"
+                className="mt-2 w-full rounded-lg border border-line-strong bg-canvas px-3 py-2.5 text-base text-fg transition placeholder:text-fg-muted focus-visible:border-accent sm:text-sm"
                 placeholder="Your password"
               />
             </label>

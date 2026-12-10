@@ -11,7 +11,7 @@ export async function signUpAction(formData: FormData) {
   const origin = (await headers()).get("origin") ?? "http://localhost:3000";
   const supabase = await createClient();
 
-  const { error } = await supabase.auth.signUp({
+  const { data, error } = await supabase.auth.signUp({
     email,
     password,
     options: {
@@ -21,6 +21,13 @@ export async function signUpAction(formData: FormData) {
 
   if (error) {
     redirect(`/signup?error=${encodeURIComponent(error.message)}`);
+  }
+
+  // With email confirmation switched on, Supabase returns a user but no
+  // session. Sending them to the dashboard would bounce straight back to the
+  // sign-in page with no explanation, so land on a "check your email" panel.
+  if (!data.session) {
+    redirect("/signup?sent=1");
   }
 
   redirect(SIGNED_IN_HOME);

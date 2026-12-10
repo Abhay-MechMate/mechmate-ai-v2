@@ -33,7 +33,7 @@ This is the gate to public launch. Nothing in it adds a car feature; every item 
 | Error handling | One page-level `src/app/diagnose/not-found.tsx`. No `error.tsx`, no `global-error.tsx`, no root `not-found.tsx` | A server error shows Next.js's default developer-looking page |
 | Logging | Two `console.warn` calls in `src/lib/diagnosis/openrouter.ts` (validation failure, attempt failure). Nothing else | No uptime check, no alert, no way to learn the database is asleep except by trying to log in |
 | Mobile navigation | `src/components/app-sidebar-nav.tsx` renders a 64px icon rail at every width; labels are screen-reader-only until hover or focus, and the expand button is `hidden lg:flex` | On a phone there is no hover, so navigation is unlabeled icons |
-| Disclaimer | One line on the landing page (`src/app/page.tsx:52`) | Nothing on reports or conversations, which is where safety advice is actually read |
+| Disclaimer | One line on the landing page (`src/app/page.tsx:52`) and a footer paragraph on the diagnosis report (`src/app/diagnose/[id]/page.tsx:371`). Nothing on the assistant conversation page. | Conversation pages give safety advice with no note at all |
 | Feedback | None | No way for a user to tell you something is wrong |
 
 ---
@@ -97,12 +97,12 @@ A plain "is the site up" check is not good enough here. During the December 10 o
 
 Two layers:
 
-1. **External monitor, every 15 minutes.** Recommended home is a Hermes cron job on the existing Proxmox mail bot container, because that box already runs your mail jobs and has ntfy wired. Each run does three checks:
+1. **External monitor, every 15 minutes.** It runs as its own docker service (`mechmon`) on the docker VM, in `/containers/mechmon`, files versioned in `scripts/mechmon/`. Each run does three checks:
    - `https://mechmate-ai-v2.vercel.app/signin` returns 200.
    - The Supabase API host resolves in DNS.
-   - `https://<ref>.storage.supabase.co/storage/v1/bucket` does not return 540 (540 means the project is paused, 410 means deleted).
-   On any failure it pushes one ntfy message naming which check failed, and repeats only after the next scheduled run so a long outage does not spam.
-2. **A daily budget line.** One ntfy message per day at 09:00 with month-to-date AI spend against the cap, read through the same function.
+   - `https://<ref>.storage.supabase.co/storage/v1/bucket` does not return 540 (paused) or 410 (removed). Without a key it answers 400, which is healthy.
+   On any failure it pushes one ntfy message naming which check failed, then at most one more per hour while it stays broken, plus one recovery message. Being its own container means it survives the other stacks being rebuilt, and `restart: unless-stopped` brings it back after a reboot.
+2. **A daily budget line.** Deferred. `ai_month_spend()` is granted to signed-in users only, deliberately, so the monitor cannot read it with the public key and the code stays silent instead of nagging. Options when it matters: grant the aggregate to `anon` (accepting that the monthly total becomes public), or add a token-gated read.
 
 Alternative if you would rather keep this off the homelab: a Vercel cron route protected by `CRON_SECRET` plus the same ntfy push. Functionally identical, one more secret to manage, and it cannot check the database while Vercel itself is the thing that is down.
 
@@ -118,8 +118,8 @@ Paid error tracking (Sentry) stays parked. The AI failure logs already land in V
 
 ### 4.6 Disclaimer where the advice is
 
-- Add one compact line to the report page, the conversation page, and directly under the parts section: "MechMate is a diagnostic aid. For safety-critical work, have a qualified mechanic verify before you rely on it."
-- Keep it small and at the bottom of the content. The DIY-first rule still holds: no warning card, no repeated badge, nothing that reads like a lawyer's page.
+- The diagnosis report already carried a footer paragraph before this phase (`src/app/diagnose/[id]/page.tsx:371`). The landing page carries one line. What was missing is the assistant conversation page, which gives safety advice with no note at all.
+- Add the same compact line to the conversation page. Keep it small and at the bottom of the content. No warning card, no repeated badge, nothing that reads like a lawyer's page.
 
 ### 4.7 Feedback channel
 
@@ -146,7 +146,7 @@ Paid error tracking (Sentry) stays parked. The AI failure logs already land in V
 | `src/components/feedback-form.tsx` (new) | Feedback form plus its server action |
 | `src/app/feedback/actions.ts` (new) | Validated insert |
 | `src/app/diagnose/[id]/page.tsx`, `.../assistant/page.tsx`, `src/components/parts-section.tsx` | Disclaimer line |
-| `scripts/monitor.mjs` (new) | The three checks and the ntfy push, runnable by hand and by cron |
+| `scripts/mechmon/monitor.py`, `docker-compose.yml`, `README.md` (new) | The three checks, ntfy alerting, and the container definition, deployed to `/containers/mechmon` on the docker VM |
 | `docs/ROADMAP.md` | Phase 6 marked done, Phases 7 to 9 added |
 
 ---
@@ -190,7 +190,7 @@ Paid error tracking (Sentry) stays parked. The AI failure logs already land in V
 ## 9. Owner decisions (answered Dec 10, 2026)
 
 1. **Monthly AI cap: $15, no fallback.** When the cap is hit, the diagnosis is refused outright with an honest message ("MechMate's AI budget is used up for this month, contact the owner") rather than quietly serving rules-engine output. The rules engine stays in the codebase for other paths, it is just not used as a budget fallback. Consequence accepted by the owner: a user at the cap gets no report, only the message.
-2. **Monitor home: a dedicated service on Proxmox**, not the mail bot container, with alerts over ntfy. Same three checks as section 4.4.
+2. **Monitor home: its own docker service on the existing docker VM** (Proxmox VM 101, `/containers/mechmon`), with alerts over ntfy. A brand-new LXC was the first choice but Proxmox cannot run commands inside an LXC without shell access, and the guest agent works only on VMs, so a container on the VM that already has working remote management was the reliable option. Same three checks as section 4.4.
 3. **Feedback: in-app form saved to a `feedback` table.**
 4. **Signup: email confirmation required before launch.**
 5. **Mobile navigation: bottom tab bar below `lg`, rail on desktop.**
@@ -200,9 +200,30 @@ Paid error tracking (Sentry) stays parked. The AI failure logs already land in V
 ## 10. Build order once approved
 
 1. Migration 0004 plus `src/lib/limits.ts` and its tests.
-2. Wire the checks into the two action files, plus the new fallback reason and label.
+2. Wire the checks into the two action files. (No new fallback reason was needed: the budget refuses outright, and the assistant reuses the existing `credits_exhausted` message.)
 3. Error boundaries.
 4. Bottom tab bar and the mobile pass.
 5. Disclaimer and feedback.
 6. Monitor script, cron wiring, and the three failure drills.
 7. Push, wipe, verify live, update roadmap.
+
+---
+
+## 11. Build status (2026-12-10)
+
+Shipped to `main`:
+
+- `src/lib/limits.ts` with 8 new unit tests, plus the budget refusal and hourly ceilings wired into the diagnosis action and both assistant actions.
+- Error boundaries (`error.tsx`, `global-error.tsx`, root `not-found.tsx`), verified live through the root 404.
+- Phone tab bar below `lg`, desktop rail kept, all form inputs at 16px on phones so iOS does not zoom.
+- `supabase/migrations/0004_hardening.sql` (feedback table, `ai_month_spend()`), the feedback form on the dashboard and the report, and the conversation disclaimer.
+- Signup now lands on a "check your email" page when confirmation is pending, and a bad confirmation link reports the reason instead of bouncing silently.
+- `mechmon` running on the docker VM, three checks green, failure drill verified with a real ntfy push.
+
+Owner actions still outstanding:
+
+1. Run `supabase/migrations/0004_hardening.sql` in the Supabase SQL editor. Until then the feedback form errors and the budget guard stays inactive (it fails open by design).
+2. Supabase dashboard, Authentication, Sign In / Providers, Email: turn **Confirm email** on. The app now has the page for it.
+3. Check the phone layout on a real device (dashboard, report, conversation, parts).
+
+Deferred on purpose: daily spend push (section 4.4), Sentry, CAPTCHA, and the Phase 7 to 9 features.

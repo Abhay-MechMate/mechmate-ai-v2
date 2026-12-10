@@ -218,7 +218,7 @@ export function PartsZipBar() {
         autoComplete="postal-code"
         maxLength={5}
         defaultValue=""
-        className="w-20 rounded-md border border-line-strong bg-canvas px-2 py-1 text-xs text-fg placeholder:text-fg-muted"
+        className="w-24 rounded-md border border-line-strong bg-canvas px-2 py-1 text-base text-fg placeholder:text-fg-muted sm:text-xs"
       />
       <button
         type="submit"

@@ -44,7 +44,7 @@ type AddVehicleFormProps = {
 };
 
 const inputClassName =
-  "mt-2 w-full rounded-lg border border-line-strong bg-canvas px-3 py-2.5 text-fg transition placeholder:text-fg-muted focus-visible:border-accent";
+  "mt-2 w-full rounded-lg border border-line-strong bg-canvas px-3 py-2.5 text-base text-fg transition placeholder:text-fg-muted sm:text-sm focus-visible:border-accent";
 
 const tabClassName = (active: boolean) =>
   `flex-1 rounded-lg px-4 py-2.5 text-sm font-medium transition-colors ${
